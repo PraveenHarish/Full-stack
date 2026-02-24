@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html ng-app="todoApp">
+<head>
+    <meta charset="UTF-8">
+    <title>TaskMaster Hub</title>
+
+    <!-- AngularJS CDN -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .container {
+            width: 450px;
+            padding: 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            color: white;
+            transition: 0.4s ease;
+        }
+
+        .container:hover {
+            transform: scale(1.02);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .count {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        ul {
+            list-style: none;
+            margin-bottom: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        li:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .task-text {
+            margin-left: 8px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        input[type="text"] {
+            width: 70%;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.3s ease;
+        }
+
+        .add-btn {
+            background: #00f2fe;
+            color: black;
+        }
+
+        .add-btn:hover {
+            background: #4facfe;
+            transform: scale(1.05);
+        }
+
+        .delete-btn {
+            background: #ff4e50;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #ff0000;
+            transform: scale(1.1);
+        }
+
+        .filters {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .filters button {
+            margin: 3px;
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .filters button:hover {
+            background: white;
+            color: #333;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+        }
+
+    </style>
+</head>
+
+<body ng-controller="TodoController">
+
+<div class="container">
+    <h2>✨ TaskMaster Hub</h2>
+    <div class="count">
+        {{ pendingCount() }} of {{ todos.length }} remaining
+    </div>
+
+    <div class="filters">
+        <button ng-click="filterStatus='all'">All</button>
+        <button ng-click="filterStatus='pending'">Pending</button>
+        <button ng-click="filterStatus='completed'">Completed</button>
+    </div>
+
+    <ul>
+        <li ng-repeat="todo in todos | filter:statusFilter">
+            <div>
+                <input type="checkbox" ng-model="todo.completed">
+                <span class="task-text"
+                      ng-class="{'completed': todo.completed}">
+                    {{ todo.task }}
+                </span>
+            </div>
+            <button class="delete-btn"
+                    ng-click="deleteTodo($index)">✖</button>
+        </li>
+    </ul>
+
+    <div class="input-group">
+        <input type="text" ng-model="newTask"
+               placeholder="Add a new task...">
+        <button class="add-btn"
+                ng-click="addTodo()">Add</button>
+    </div>
+</div>
+
+<script>
+    var app = angular.module("todoApp", []);
+
+    app.controller("TodoController", function ($scope) {
+
+        $scope.todos = [
+            { task: "Design UI", completed: false },
+            { task: "Submit Assignment", completed: true },
+            { task: "Prepare Presentation", completed: false }
+        ];
+
+        $scope.filterStatus = 'all';
+
+        $scope.addTodo = function () {
+            if ($scope.newTask && $scope.newTask.trim() !== "") {
+                $scope.todos.push({
+                    task: $scope.newTask,
+                    completed: false
+                });
+                $scope.newTask = "";
+            }
+        };
+
+        $scope.deleteTodo = function (index) {
+            $scope.todos.splice(index, 1);
+        };
+
+        $scope.pendingCount = function () {
+            return $scope.todos.filter(function (todo) {
+                return !todo.completed;
+            }).length;
+        };
+
+        $scope.statusFilter = function (todo) {
+            if ($scope.filterStatus === 'pending')
+                return !todo.completed;
+            if ($scope.filterStatus === 'completed')
+                return todo.completed;
+            return true;
+        };
+
+    });
+</script>
+
+</body>
+</html>
